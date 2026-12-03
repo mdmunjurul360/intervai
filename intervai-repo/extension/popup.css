@@ -1,0 +1,230 @@
+/* IntervAI popup styles — clean cream editorial theme, teal accent (#0f766e),
+   matching Munjurul's portfolio. Tasteful, not flashy. */
+
+* { box-sizing: border-box; }
+
+body {
+  width: 380px;
+  margin: 0;
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  background: #fffdf8;
+  color: #1f2937;
+  font-size: 14px;
+}
+
+/* ---------- Header ---------- */
+.app-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-bottom: 1px solid #e7e2d9;
+}
+.logo {
+  width: 38px; height: 38px;
+  border-radius: 10px;
+  background: #0f766e;
+  color: #fff;
+  font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  letter-spacing: .5px;
+}
+.app-header h1 { font-size: 17px; margin: 0; }
+.app-header p { margin: 0; font-size: 12px; color: #6b7280; }
+.icon-btn {
+  margin-left: auto;
+  border: 1px solid #e7e2d9;
+  background: #fff;
+  border-radius: 8px;
+  width: 32px; height: 32px;
+  cursor: pointer;
+  font-size: 15px;
+}
+
+/* ---------- Tabs ---------- */
+.tabs { display: flex; border-bottom: 1px solid #e7e2d9; }
+.tab {
+  flex: 1;
+  padding: 10px 0;
+  border: none;
+  background: transparent;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #6b7280;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+}
+.tab.active { color: #0f766e; border-bottom-color: #0f766e; }
+
+/* ---------- Views & forms ---------- */
+.view { padding: 14px; }
+.hidden { display: none !important; }
+
+label { display: block; font-weight: 600; margin: 10px 0 5px; font-size: 13px; }
+textarea, input[type="text"], input[type="password"], select {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid #d8d2c4;
+  border-radius: 8px;
+  background: #fff;
+  font: inherit;
+  resize: vertical;
+}
+input[type="file"] { width: 100%; font-size: 13px; }
+textarea:focus, input:focus, select:focus {
+  outline: 2px solid #0f766e33;
+  border-color: #0f766e;
+}
+.hint { font-size: 12px; color: #6b7280; line-height: 1.45; }
+.hint a { color: #0f766e; }
+.status { font-size: 12.5px; min-height: 16px; margin: 8px 0 0; color: #b45309; }
+.status.ok { color: #0f766e; }
+
+.btn {
+  border: none;
+  border-radius: 8px;
+  padding: 9px 14px;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 10px;
+}
+.btn.primary { background: #0f766e; color: #fff; width: 100%; }
+.btn.primary:hover { background: #115e59; }
+.btn.primary:disabled { background: #9ca3af; cursor: wait; }
+.btn.ghost { background: transparent; color: #0f766e; border: 1px solid #0f766e; }
+
+/* ---------- CV result ---------- */
+.result {
+  margin-top: 12px;
+  padding: 12px;
+  background: #f6f3ec;
+  border: 1px solid #e7e2d9;
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.55;
+  max-height: 320px;
+  overflow-y: auto;
+  white-space: normal;
+}
+.result h3, .result h4 { color: #0f766e; margin: 10px 0 4px; }
+.result ul { margin: 4px 0 8px; padding-left: 18px; }
+
+/* ---------- Chat ---------- */
+.chat-meta {
+  display: flex; justify-content: space-between;
+  font-size: 12px; color: #6b7280; margin-bottom: 8px;
+}
+.chat-messages {
+  display: flex; flex-direction: column; gap: 8px;
+  max-height: 300px; overflow-y: auto;
+  padding: 4px 2px;
+}
+.bubble {
+  padding: 9px 11px;
+  border-radius: 12px;
+  font-size: 13px;
+  line-height: 1.5;
+  max-width: 92%;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+}
+.bubble.ai { background: #e6f2f0; border: 1px solid #cfe4e0; align-self: flex-start; }
+.bubble.user { background: #0f766e; color: #fff; align-self: flex-end; }
+.bubble.feedback { background: #fdf6e3; border: 1px solid #eee3bb; align-self: flex-start; }
+.chat-actions { display: flex; gap: 8px; }
+.chat-actions .btn { flex: 1; }
+
+footer {
+  text-align: center;
+  font-size: 11px;
+  color: #9ca3af;
+  padding: 10px 0 12px;
+  border-top: 1px solid #e7e2d9;
+}
+
+/* ---------- Phase 1 additions ---------- */
+
+/* Six tabs: two rows of three so labels stay readable in a 380px popup. */
+.tabs { flex-wrap: wrap; }
+.tab { flex: 1 1 33%; font-size: 12.5px; padding: 8px 0; }
+
+/* Drag & drop zone on the CV tab. */
+.dropzone {
+  border: 2px dashed #0f766e66;
+  border-radius: 10px;
+  padding: 14px 10px;
+  text-align: center;
+  background: #f6f3ec;
+  margin-bottom: 6px;
+}
+.dropzone p { margin: 2px 0; font-weight: 600; }
+.dropzone.drag-over { background: #e6f2f0; border-color: #0f766e; }
+
+/* Checkbox rows (e.g. "use my CV profile"). */
+label.check { font-weight: 500; display: flex; gap: 6px; align-items: center; }
+label.check input { width: auto; }
+
+/* Date input should look like the other fields. */
+input[type="date"] {
+  width: 100%; padding: 8px 10px; border: 1px solid #d8d2c4;
+  border-radius: 8px; background: #fff; font: inherit;
+}
+
+/* Score card: big number + verdict band + per-criterion bars. */
+.score-card {
+  background: #fff; border: 1px solid #e7e2d9; border-radius: 10px;
+  padding: 10px 12px; margin: 6px 0;
+}
+.score-head { display: flex; align-items: baseline; gap: 10px; }
+.score-num { font-size: 26px; font-weight: 800; color: #0f766e; }
+.score-verdict { font-weight: 700; font-size: 13px; }
+.score-delta { font-size: 12px; font-weight: 700; }
+.score-delta.up { color: #15803d; }
+.score-delta.down { color: #b91c1c; }
+.crit-row { display: flex; align-items: center; gap: 8px; margin: 4px 0; font-size: 12px; }
+.crit-name { width: 118px; color: #374151; }
+.crit-bar { flex: 1; height: 7px; background: #eee9dd; border-radius: 4px; overflow: hidden; }
+.crit-fill { height: 100%; background: #0f766e; }
+.crit-fill.low { background: #d97706; }
+.crit-fill.bad { background: #b91c1c; }
+.crit-val { width: 34px; text-align: right; font-weight: 600; }
+
+/* Verdict band colours (text only, keep it tasteful). */
+.band-notready { color: #b91c1c; }
+.band-weak { color: #d97706; }
+.band-developing { color: #b45309; }
+.band-ready { color: #15803d; }
+.band-strong { color: #0f766e; }
+
+/* Job-match skill rows with Meets / Partial / Missing badges. */
+.skill-row {
+  display: flex; gap: 8px; align-items: flex-start;
+  padding: 6px 0; border-bottom: 1px solid #eee9dd; font-size: 13px;
+}
+.badge {
+  flex: 0 0 auto; font-size: 11px; font-weight: 700;
+  padding: 2px 8px; border-radius: 999px; color: #fff;
+}
+.badge.meets { background: #15803d; }
+.badge.partial { background: #d97706; }
+.badge.missing { background: #b91c1c; }
+.badge.ok { background: #15803d; }
+.badge.warning { background: #d97706; }
+
+/* Readiness score big display + trend. */
+.readiness-num { font-size: 40px; font-weight: 800; color: #0f766e; line-height: 1; }
+.trend { font-size: 12.5px; font-weight: 700; }
+.weak-chip {
+  display: inline-block; background: #fdf6e3; border: 1px solid #eee3bb;
+  border-radius: 999px; padding: 2px 9px; margin: 2px 2px 2px 0; font-size: 12px;
+}
+
+/* Rapid-fire question + copyable English box (Bridge). */
+.rapid-q { font-weight: 700; font-size: 14px; margin: 10px 0 6px; }
+.sayable {
+  background: #e6f2f0; border: 1px solid #cfe4e0; border-radius: 8px;
+  padding: 10px; font-size: 13.5px; line-height: 1.55; white-space: pre-wrap;
+}
+.copy-row { display: flex; gap: 8px; align-items: center; }
+.copy-row .btn { margin-top: 6px; }

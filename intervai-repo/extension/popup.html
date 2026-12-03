@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>IntervAI</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <!-- Header -->
+  <header class="app-header">
+    <div class="logo">IA</div>
+    <div>
+      <h1>IntervAI</h1>
+      <p>Know your weakness. Fix it before the interview.</p>
+    </div>
+    <button id="btn-settings" class="icon-btn" title="Settings">⚙</button>
+  </header>
+
+  <!-- Tabs (Phase 1: CV, Interview, Bridge, Job Match, Day Mode, Progress) -->
+  <nav class="tabs">
+    <button class="tab active" data-tab="cv">📄 CV</button>
+    <button class="tab" data-tab="interview">🎤 Interview</button>
+    <button class="tab" data-tab="bridge">🌉 Bridge</button>
+    <button class="tab" data-tab="job">🎯 Job Match</button>
+    <button class="tab" data-tab="day">⚡ Day Mode</button>
+    <button class="tab" data-tab="progress">📈 Progress</button>
+  </nav>
+
+  <!-- ============ SETTINGS VIEW ============ -->
+  <section id="view-settings" class="view hidden">
+    <h2>Settings</h2>
+    <label for="api-key">Your Gemini API key</label>
+    <input type="password" id="api-key" placeholder="Paste your Gemini API key">
+    <p class="hint">
+      Get a free key from
+      <a href="https://aistudio.google.com/apikey" target="_blank">Google AI Studio</a>.
+      Your key is stored only in this browser (chrome.storage.local) and is never sent anywhere except Google's Gemini API.
+    </p>
+    <button id="btn-save-key" class="btn primary">Save key</button>
+    <p id="key-status" class="status"></p>
+
+    <label for="tone-select">Feedback tone</label>
+    <select id="tone-select">
+      <option value="direct">Direct (default) — honest and factual</option>
+      <option value="brutal">Brutal — blunt wording, same facts</option>
+    </select>
+    <p class="hint">
+      Both tones tell the truth and never flatter. "Brutal" only changes the wording,
+      never the score. The AI judges your <em>answer</em>, never you as a person.
+    </p>
+    <button id="btn-save-tone" class="btn primary">Save tone</button>
+    <p id="tone-status" class="status"></p>
+
+    <button id="btn-back" class="btn ghost">← Back</button>
+  </section>
+
+  <!-- ============ CV TAB (profiling + drag & drop) ============ -->
+  <section id="view-cv" class="view">
+    <div id="cv-dropzone" class="dropzone">
+      <p>📥 Drag &amp; drop your CV here (.pdf or .txt)</p>
+      <p class="hint">…or use the file picker / paste box below.</p>
+    </div>
+
+    <label for="cv-text">Your CV text</label>
+    <textarea id="cv-text" rows="7" placeholder="Paste the text of your CV here…"></textarea>
+
+    <label for="cv-file">…or upload a file (.txt or .pdf)</label>
+    <input type="file" id="cv-file" accept=".txt,.pdf">
+    <p class="hint">PDF text is extracted on your device with the bundled pdf.js library. Scanned/image-only PDFs may not extract text — paste the text instead in that case.</p>
+
+    <button id="btn-analyze" class="btn primary">Build my candidate profile</button>
+    <p id="cv-status" class="status"></p>
+    <div id="cv-result" class="result hidden"></div>
+    <p id="profile-note" class="hint hidden">✅ Profile saved. Mock Interview and Job Match will now use it.</p>
+  </section>
+
+  <!-- ============ MOCK INTERVIEW TAB ============ -->
+  <section id="view-interview" class="view hidden">
+    <div id="interview-setup">
+      <label for="role-select">Interview role</label>
+      <select id="role-select">
+        <option>Software Engineer</option>
+        <option>Frontend Developer</option>
+        <option>Backend Developer</option>
+        <option>Data / ML Engineer</option>
+        <option value="custom">Custom role…</option>
+      </select>
+      <input type="text" id="role-custom" class="hidden" placeholder="Type the role, e.g. QA Engineer">
+      <label class="check">
+        <input type="checkbox" id="use-profile" checked>
+        Ask questions from my CV profile (if saved)
+      </label>
+      <button id="btn-start-interview" class="btn primary">Start mock interview (5 questions)</button>
+      <p id="interview-status" class="status"></p>
+      <p class="hint">Honest scoring: every answer is graded on a 6-criteria rubric (relevance, structure, technical accuracy, evidence, clarity, language). No flattery — you will see exactly where you stand, then retry the same question.</p>
+    </div>
+
+    <div id="interview-chat" class="hidden">
+      <div class="chat-meta">
+        <span id="chat-role"></span>
+        <span id="chat-progress"></span>
+      </div>
+      <div id="chat-messages" class="chat-messages"></div>
+      <textarea id="chat-answer" rows="3" placeholder="Type your answer…"></textarea>
+      <div class="chat-actions">
+        <button id="btn-send-answer" class="btn primary">Send answer</button>
+        <button id="btn-end-interview" class="btn ghost">End interview</button>
+      </div>
+      <p id="chat-status" class="status"></p>
+    </div>
+  </section>
+
+  <!-- ============ BANGLA-TO-ENGLISH BRIDGE TAB ============ -->
+  <section id="view-bridge" class="view hidden">
+    <label for="bridge-input">Your answer in Bangla / Banglish</label>
+    <textarea id="bridge-input" rows="5" placeholder="আপনার উত্তরটা বাংলায় বা Banglish-এ লিখুন… e.g. ami amar final year project e ekta rice leaf disease detection system banaisi…"></textarea>
+    <button id="btn-bridge" class="btn primary">Make it sayable English</button>
+    <p id="bridge-status" class="status"></p>
+    <div id="bridge-result" class="result hidden"></div>
+  </section>
+
+  <!-- ============ JOB MATCH TAB ============ -->
+  <section id="view-job" class="view hidden">
+    <label for="job-text">Job circular / job description</label>
+    <textarea id="job-text" rows="7" placeholder="Paste the job circular here… (or select job text on any page → right-click → “Prepare for this job with IntervAI”)"></textarea>
+    <p class="hint">Uses your saved CV profile (CV tab). You get a skill-by-skill Meets / Partial / Missing analysis — not just a percentage.</p>
+    <button id="btn-job-match" class="btn primary">Check my match</button>
+    <p id="job-status" class="status"></p>
+    <div id="job-result" class="result hidden"></div>
+  </section>
+
+  <!-- ============ INTERVIEW DAY MODE TAB ============ -->
+  <section id="view-day" class="view hidden">
+    <label for="day-role">Role / company (optional)</label>
+    <input type="text" id="day-role" placeholder="e.g. Junior Software Engineer, bKash">
+    <label for="day-date">Interview date</label>
+    <input type="date" id="day-date">
+    <button id="btn-day-pack" class="btn primary">Build my revision pack</button>
+    <p id="day-status" class="status"></p>
+    <div id="day-result" class="result hidden"></div>
+
+    <div id="rapidfire" class="hidden">
+      <h3>⚡ Rapid-fire round</h3>
+      <p class="hint">Short questions, short answers. Same honest scoring.</p>
+      <button id="btn-rapid-start" class="btn primary">Start rapid-fire (8 questions)</button>
+      <div id="rapid-area" class="hidden">
+        <p id="rapid-question" class="rapid-q"></p>
+        <textarea id="rapid-answer" rows="2" placeholder="Answer in 2–3 sentences…"></textarea>
+        <button id="btn-rapid-send" class="btn primary">Send</button>
+        <div id="rapid-feedback" class="result hidden"></div>
+      </div>
+      <p id="rapid-status" class="status"></p>
+    </div>
+  </section>
+
+  <!-- ============ PROGRESS TAB (Readiness Score + weaknesses) ============ -->
+  <section id="view-progress" class="view hidden">
+    <h2>Your readiness</h2>
+    <div id="progress-body">
+      <p class="hint">No scored answers yet. Finish a mock interview or rapid-fire round and your Readiness Score will appear here.</p>
+    </div>
+    <button id="btn-clear-progress" class="btn ghost">Clear progress data</button>
+    <p id="progress-status" class="status"></p>
+  </section>
+
+  <footer>IntervAI · by MD Munjurul Islam · We don't flatter. We evaluate.</footer>
+
+  <script src="lib/pdf.min.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
