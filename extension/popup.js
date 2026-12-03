@@ -26,7 +26,7 @@
 
 /* ============================ CONFIG ============================ */
 // Change the model name here if Google releases a newer free flash model.
-const GEMINI_MODEL = 'gemini-1.5-flash';
+const GEMINI_MODEL = 'gemini-3.5-flash-lite';
 const TOTAL_QUESTIONS = 5;
 const RAPID_QUESTIONS = 8;
 
@@ -122,7 +122,7 @@ async function getTone() {
 
 /* ============================ GEMINI API ============================ */
 // One helper for every Gemini call. Throws readable errors the UI can show.
-async function callGemini(prompt) {
+async function callGemini(prompt, maxOutputTokens = 3072) {
   const apiKey = await getApiKey();
   if (!apiKey) {
     throw new Error('No Gemini API key saved. Open Settings (⚙) and paste your key first.');
@@ -141,24 +141,47 @@ async function callGemini(prompt) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: { temperature: 0.4, maxOutputTokens: 3072 },
+        generationConfig: { temperature: 0.4, maxOutputTokens },
       }),
     });
   } catch (e) {
-    throw new Error('Network error — check your internet connection and try again.');
+    throw new Error("Couldn't connect to Google's Gemini API. Check your internet connection and try again.");
   }
 
-  if (response.status === 400 || response.status === 403) {
-    throw new Error('Gemini rejected the request. Your API key may be invalid — check it in Settings (⚙).');
-  }
-  if (response.status === 429) {
-    throw new Error('Gemini free-tier limit reached for now. Wait a minute and try again.');
-  }
   if (!response.ok) {
-    throw new Error('Gemini API error (HTTP ' + response.status + '). Please try again.');
+    let data = null;
+    try {
+      data = await response.json();
+    } catch (e) {
+      // Some HTTP errors may not include a JSON response body.
+    }
+    const googleMessage =
+      data && data.error && typeof data.error.message === 'string'
+        ? data.error.message
+        : response.statusText || 'No additional error details were provided.';
+    let friendlyMessage = 'Gemini request failed.';
+    if (response.status === 400) {
+      friendlyMessage = 'Google rejected the request. Check the request and model settings.';
+    } else if (response.status === 401 || response.status === 403) {
+      friendlyMessage = 'Google could not authorize this key. Check the key and its Gemini API access in Settings.';
+    } else if (response.status === 404) {
+      friendlyMessage = 'Google could not find this Gemini model or API endpoint.';
+    } else if (response.status === 429) {
+      friendlyMessage = "Google's quota or rate limit was reached. Wait and try again, or check your quota.";
+    } else if (response.status >= 500) {
+      friendlyMessage = "Google's Gemini service is temporarily unavailable. Try again shortly.";
+    }
+    throw new Error(
+      friendlyMessage + ' Google returned HTTP ' + response.status + ': ' + googleMessage
+    );
   }
 
-  const data = await response.json();
+  let data;
+  try {
+    data = await response.json();
+  } catch (e) {
+    throw new Error('Gemini returned an unreadable response (HTTP ' + response.status + '). Please try again.');
+  }
   const text =
     data &&
     data.candidates &&
@@ -288,8 +311,18 @@ $('btn-save-key').addEventListener('click', async () => {
     setStatus('key-status', 'Paste a key first — the field is empty.');
     return;
   }
-  await storageSet({ geminiApiKey: key });
-  setStatus('key-status', 'Key saved in this browser. You can now use all tabs.', true);
+  const btn = $('btn-save-key');
+  btn.disabled = true;
+  setStatus('key-status', 'Saving and testing your key…');
+  try {
+    await storageSet({ geminiApiKey: key });
+    await callGemini('Reply with only OK.', 8);
+    setStatus('key-status', '✅ Key works. It is saved in this browser.', true);
+  } catch (e) {
+    setStatus('key-status', e.message);
+  } finally {
+    btn.disabled = false;
+  }
 });
 
 $('btn-save-tone').addEventListener('click', async () => {
