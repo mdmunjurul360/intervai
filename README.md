@@ -145,6 +145,17 @@ Clone the repo, `npm install && npm run build`, run `npm start` under a process 
 
 > 📅 The daily question only sends while the bot process is running (it checks every 30 minutes). An always-on host is required for reliable daily delivery.
 
+## Troubleshooting
+
+- **Bot does not reply at all** — the bot uses long polling, so a Node.js process must be running (`npm start` or `npm run dev`). Check the terminal/host logs first, confirm `BOT_TOKEN` in `.env` is the token BotFather issued for this bot, and message the bot with `/start` again.
+- **`409 Conflict: terminated by other getUpdates request`** — two copies of the bot are polling with the same token (for example, local `npm run dev` plus a deployed instance). Stop one of them; only one process may poll a token at a time.
+- **Gemini errors (invalid API key / model not found / quota)** — verify `GEMINI_API_KEY` in `.env` (or in the host's Variables/Environment tab when deployed), and that `GEMINI_MODEL` names a model your key can access. Free-tier quota errors clear after the quota window resets; they are not fixed by restarting the bot.
+- **CV upload rejected** — only text-based PDFs up to 10 MB are accepted. Scanned/image PDFs have no extractable text, so export the CV as a text PDF from your editor instead of uploading a photo/scan.
+- **Voice answer not transcribed** — send a Telegram voice note (not an audio file attachment), keep it reasonably short, and check the Gemini key/quota above if text answers work but voice does not.
+- **Profile/scores disappeared after redeploy** — SQLite lives in one file (`intervai.db`, or `DB_PATH`). On hosts with ephemeral disks (e.g. Render free tier) that file resets on redeploy; attach a persistent disk/volume and point `DB_PATH` at it (see Deploy).
+- **Daily question did not arrive** — `/daily` only sends while the bot process is running, so it needs an always-on host for reliable delivery.
+- **`better-sqlite3` install/build errors** — delete `node_modules`, reinstall with `npm install` on a supported Node.js LTS version, and make sure build tools are available if no prebuilt binary matches your platform.
+
 ## Honest limitations (Phase 1)
 
 - **Not yet tested against live Telegram/Gemini** until real `BOT_TOKEN` + `GEMINI_API_KEY` are provided — build, smoke tests and DB/PDF checks pass, but do one real end-to-end test after deploying.
